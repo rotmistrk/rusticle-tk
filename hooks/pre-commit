@@ -1,0 +1,25 @@
+#!/bin/bash
+set -e
+
+echo "🔍 Running pre-commit checks..."
+
+echo "  fmt..."
+if ! cargo fmt -- --check 2>/dev/null; then
+    echo "❌ Run 'cargo fmt'"
+    exit 1
+fi
+
+echo "  clippy..."
+if ! cargo clippy --workspace -- -D warnings 2>&1 | tail -1 | grep -q "Finished"; then
+    cargo clippy --workspace -- -D warnings 2>&1 | grep "^error" | head -10
+    echo "❌ Clippy errors"
+    exit 1
+fi
+
+echo "  tests..."
+if ! cargo test --workspace 2>&1 | grep -q "test result: ok"; then
+    echo "❌ Tests failed"
+    exit 1
+fi
+
+echo "✅ All checks passed"
