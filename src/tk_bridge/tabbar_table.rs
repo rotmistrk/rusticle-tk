@@ -6,7 +6,9 @@ use rusticle::value::TclValue;
 
 use txv_widgets::{ProgressBar, TabBar, TabBarMode, Table};
 
-use super::{get_widget, opt_val, parse_opts, parse_string_list, require_arg, tcl_to_string_list, SendShared};
+use super::{
+    get_widget, opt_val, parse_opts, parse_string_list, require_arg, tcl_to_string_list, SendShared,
+};
 
 pub fn register_tabbar(interp: &mut Interpreter, shared: &SendShared) {
     let s = shared.clone();
@@ -53,7 +55,9 @@ pub fn register_tabbar(interp: &mut Interpreter, shared: &SendShared) {
             "on-change" => {
                 let id = require_arg(args, 1, "tabbar on-change")?;
                 let proc_name = require_arg(args, 2, "tabbar on-change")?;
-                st.events.widget_handlers.insert((id, "on-change".into()), proc_name);
+                st.events
+                    .widget_handlers
+                    .insert((id, "on-change".into()), proc_name);
                 Ok(TclValue::Str(String::new()))
             }
             _ => Err(TclError::new(format!("tabbar: unknown subcommand {sub}"))),
@@ -69,7 +73,9 @@ pub fn register_table(interp: &mut Interpreter, shared: &SendShared) {
         match sub.as_str() {
             "create" => {
                 let opts = parse_opts(args, 1);
-                let col_names = opt_val(&opts, "-columns").map(parse_string_list).unwrap_or_default();
+                let col_names = opt_val(&opts, "-columns")
+                    .map(parse_string_list)
+                    .unwrap_or_default();
                 let columns: Vec<txv_widgets::Column> = col_names
                     .into_iter()
                     .map(|title| txv_widgets::Column::new(title, 20))

@@ -21,8 +21,8 @@ pub fn register_text(interp: &mut Interpreter, shared: &SendShared) {
                 let id = st.alloc_id();
                 let mut ta = TextArea::new();
                 if let Some(path) = opt_val(&opts, "-file") {
-                    let content =
-                        std::fs::read_to_string(path).map_err(|e| TclError::new(format!("text create: {e}")))?;
+                    let content = std::fs::read_to_string(path)
+                        .map_err(|e| TclError::new(format!("text create: {e}")))?;
                     ta.set_content(&content);
                 }
                 if let Some(content) = opt_val(&opts, "-content") {
@@ -89,25 +89,30 @@ pub fn register_list(interp: &mut Interpreter, shared: &SendShared) {
                     .get(2)
                     .ok_or_else(|| TclError::new("list set-items: missing items"))?;
                 let items = tcl_to_string_list(items_val)?;
-                let lv = get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list set-items")?;
+                let lv =
+                    get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list set-items")?;
                 *lv.data_mut() = StringListData::new(items);
                 Ok(TclValue::Str(String::new()))
             }
             "selected" => {
                 let id = require_arg(args, 1, "list selected")?;
-                let lv = get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list selected")?;
+                let lv =
+                    get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list selected")?;
                 let text = lv.data().selected_text(lv.cursor());
                 Ok(TclValue::Str(text))
             }
             "index" => {
                 let id = require_arg(args, 1, "list index")?;
-                let lv = get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list index")?;
+                let lv =
+                    get_widget::<ListView<StringListData>>(&mut st.desktop, &id, "list index")?;
                 Ok(TclValue::Int(lv.cursor() as i64))
             }
             "on-select" | "on-activate" => {
                 let id = require_arg(args, 1, &format!("list {sub}"))?;
                 let proc_name = require_arg(args, 2, &format!("list {sub}"))?;
-                st.events.widget_handlers.insert((id, sub.clone()), proc_name);
+                st.events
+                    .widget_handlers
+                    .insert((id, sub.clone()), proc_name);
                 Ok(TclValue::Str(String::new()))
             }
             _ => Err(TclError::new(format!("list: unknown subcommand {sub}"))),

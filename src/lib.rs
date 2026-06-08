@@ -7,5 +7,8 @@ pub mod event_mgr;
 pub mod keyspec;
 pub mod layout_mgr;
 pub mod layout_side;
+pub mod script_status;
+pub mod timer_mgr;
 pub mod tk_bridge;
 pub mod widget_mgr;
+pub mod widget_poll;

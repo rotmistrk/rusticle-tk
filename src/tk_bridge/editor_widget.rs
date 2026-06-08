@@ -37,7 +37,8 @@ fn editor_create(st: &mut super::SharedState, args: &[TclValue]) -> Result<TclVa
     let id = st.alloc_id();
 
     let editor = if let Some(path) = opt_val(&opts, "-file") {
-        Editor::open(std::path::Path::new(path)).map_err(|e| TclError::new(format!("editor create: {e}")))?
+        Editor::open(std::path::Path::new(path))
+            .map_err(|e| TclError::new(format!("editor create: {e}")))?
     } else {
         Editor::from_text("")
     };

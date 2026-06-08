@@ -13,7 +13,9 @@ fn area() -> Rect {
 }
 
 fn eval(interp: &mut Interpreter, script: &str) {
-    interp.eval(script).unwrap_or_else(|e| panic!("eval failed: {e}"));
+    interp
+        .eval(script)
+        .unwrap_or_else(|e| panic!("eval failed: {e}"));
 }
 
 #[test]

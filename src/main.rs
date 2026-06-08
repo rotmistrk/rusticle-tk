@@ -44,7 +44,8 @@ fn run(args: &[String]) -> Result<(), String> {
             run_script(script)
         }
         path => {
-            let content = std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+            let content =
+                std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))?;
             run_script(&content)
         }
     }
@@ -78,7 +79,10 @@ fn run_script(script: &str) -> Result<(), String> {
     }
 
     // If the script called `app run`, start the event loop
-    let needs_run = shared.lock().map(|st| st.run_requested && !st.has_run).unwrap_or(false);
+    let needs_run = shared
+        .lock()
+        .map(|st| st.run_requested && !st.has_run)
+        .unwrap_or(false);
 
     if needs_run {
         let (mut events, desktop) = {

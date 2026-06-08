@@ -93,12 +93,19 @@ impl View for TkDesktop {
         self.apply_layout();
     }
 
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        Some(self)
+    }
+
     fn draw(&mut self) {
+        let buf_ptr = self.group.buffer_mut() as *mut txv_core::buffer::Buffer;
+        unsafe { (*buf_ptr).fill(' ', Style::default()) };
         for i in 0..self.group.child_count() {
             if let Some(child) = self.group.child_mut(i) {
                 child.draw();
             }
         }
+        self.group.blit_all_children();
     }
 
     fn handle(&mut self, event: &Event) -> HandleResult {

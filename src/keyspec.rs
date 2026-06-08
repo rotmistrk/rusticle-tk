@@ -35,7 +35,14 @@ pub fn parse_keyspec(spec: &str) -> Option<KeyEvent> {
             let n: u8 = s[1..].parse().ok()?;
             KeyCode::F(n)
         }
-        s if s.len() == 1 => KeyCode::Char(s.chars().next()?),
+        s if s.len() == 1 => {
+            let mut c = s.chars().next()?;
+            // Terminals send lowercase chars with Ctrl/Alt modifiers
+            if modifiers.ctrl() || modifiers.alt() {
+                c = c.to_ascii_lowercase();
+            }
+            KeyCode::Char(c)
+        }
         _ => return None,
     };
 
@@ -44,7 +51,10 @@ pub fn parse_keyspec(spec: &str) -> Option<KeyEvent> {
 
 /// Format a keyspec into a short label for the status bar.
 pub fn format_key_label(spec: &str) -> String {
-    let short = spec.replace("Ctrl-", "^").replace("Alt-", "M-").replace("Shift-", "S-");
+    let short = spec
+        .replace("Ctrl-", "^")
+        .replace("Alt-", "M-")
+        .replace("Shift-", "S-");
     if short.len() <= 8 {
         short
     } else {
@@ -103,7 +113,7 @@ mod tests {
     #[test]
     fn parse_ctrl_q() {
         let key = parse_keyspec("Ctrl-Q");
-        assert_eq!(key, Some(KeyEvent::new(KeyCode::Char('Q'), KeyMod::CTRL,)));
+        assert_eq!(key, Some(KeyEvent::new(KeyCode::Char('q'), KeyMod::CTRL,)));
     }
 
     #[test]

@@ -22,3 +22,6 @@ txv-widgets = { git = "https://github.com/rotmistrk/txv.git" }
 crossterm = "0.28"
 ignore = "0.4"
 log = "0.4"
+
+[dev-dependencies]
+tempfile = "3"

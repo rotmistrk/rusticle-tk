@@ -15,7 +15,10 @@ pub fn register_window(interp: &mut Interpreter, shared: &SendShared) {
         let mut st = s.lock()?;
         match sub.as_str() {
             "create" => {
-                let title = args.get(1).map(|v| v.as_str().into_owned()).unwrap_or_default();
+                let title = args
+                    .get(1)
+                    .map(|v| v.as_str().into_owned())
+                    .unwrap_or_default();
                 st.desktop.layout_mut().set_title(&title);
                 Ok(TclValue::Str("window_0".into()))
             }

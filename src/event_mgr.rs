@@ -41,6 +41,8 @@ pub struct EventState {
     pub quit_handler: Option<String>,
     /// Whether quit was requested.
     pub quit_requested: bool,
+    /// Current notification message (auto-clears).
+    pub notification: Option<String>,
 }
 
 impl EventState {
@@ -52,6 +54,7 @@ impl EventState {
             timers: Vec::new(),
             quit_handler: None,
             quit_requested: false,
+            notification: None,
         }
     }
 }
@@ -71,7 +74,9 @@ fn build_status_bar(events: &EventState) -> StatusBar {
         if let Some(key_event) = parse_keyspec(keyspec) {
             let cmd_id = CM_SCRIPT_BASE + i as u16;
             let label = format_key_label(keyspec);
-            bar.add(StatusSlot::new(Box::new(KeyLabelView::new(key_event, cmd_id, label))));
+            bar.add(StatusSlot::new(Box::new(KeyLabelView::new(
+                key_event, cmd_id, label,
+            ))));
         }
     }
     bar.add(

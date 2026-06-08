@@ -34,6 +34,10 @@ pub struct SharedState {
     pub has_run: bool,
     /// Next widget ID counter.
     next_id: u64,
+    /// Backend pointer for modal dialog execution (set during event loop).
+    pub backend_ptr: Option<*mut dyn txv_core::run::Backend>,
+    /// Menu item labels (stored for menu show).
+    pub(crate) menu_items: std::collections::HashMap<String, Vec<String>>,
 }
 
 impl SharedState {
@@ -44,6 +48,8 @@ impl SharedState {
             run_requested: false,
             has_run: false,
             next_id: 1,
+            backend_ptr: None,
+            menu_items: std::collections::HashMap::new(),
         }
     }
 
@@ -136,13 +142,13 @@ pub fn register_all(interp: &mut Interpreter) -> Shared {
     tabbar_table::register_tabbar(interp, &ss);
     tabbar_table::register_table(interp, &ss);
     tabbar_table::register_progress(interp, &ss);
-    commands::register_dialog(interp);
+    commands::register_dialog(interp, &ss);
     commands::register_menu(interp, &ss);
-    commands::register_fuzzy_select(interp);
+    commands::register_fuzzy_select(interp, &ss);
     commands::register_bind(interp, &ss);
     commands::register_after(interp, &ss);
     commands::register_focus(interp, &ss);
-    commands::register_notify(interp);
+    commands::register_notify(interp, &ss);
     commands::register_files(interp);
     editor_widget::register_editor(interp, &ss);
     shared

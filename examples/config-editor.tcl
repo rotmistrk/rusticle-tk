@@ -3,10 +3,9 @@
 
 set win [window create "Config Editor"]
 
-# Left: section tree
 set sections [list create]
 set tbl [table create -columns "Key Value"]
-set inp [input create -prompt "Value: "]
+set inp [input create]
 set status [statusbar create]
 
 # Layout: sections left, input bottom, status bottom, table fills

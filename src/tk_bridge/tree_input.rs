@@ -4,7 +4,9 @@ use rusticle::error::TclError;
 use rusticle::interpreter::Interpreter;
 use rusticle::value::TclValue;
 
-use txv_widgets::{FileTreeData, InputLine, TextArea, TreeView};
+use txv_widgets::{FileTreeData, InputLine, TreeView};
+
+use crate::script_status::ScriptStatusBar;
 
 use super::{get_widget, opt_val, parse_opts, require_arg, SendShared};
 
@@ -25,20 +27,24 @@ pub fn register_tree(interp: &mut Interpreter, shared: &SendShared) {
             }
             "selected" => {
                 let id = require_arg(args, 1, "tree selected")?;
-                let tv = get_widget::<TreeView<FileTreeData>>(&mut st.desktop, &id, "tree selected")?;
+                let tv =
+                    get_widget::<TreeView<FileTreeData>>(&mut st.desktop, &id, "tree selected")?;
                 let path = tv.data().path(tv.cursor()).display().to_string();
                 Ok(TclValue::Str(path))
             }
             "refresh" => {
                 let id = require_arg(args, 1, "tree refresh")?;
-                let tv = get_widget::<TreeView<FileTreeData>>(&mut st.desktop, &id, "tree refresh")?;
+                let tv =
+                    get_widget::<TreeView<FileTreeData>>(&mut st.desktop, &id, "tree refresh")?;
                 tv.data_mut().refresh();
                 Ok(TclValue::Str(String::new()))
             }
             "on-select" | "on-activate" => {
                 let id = require_arg(args, 1, &format!("tree {sub}"))?;
                 let proc_name = require_arg(args, 2, &format!("tree {sub}"))?;
-                st.events.widget_handlers.insert((id, sub.clone()), proc_name);
+                st.events
+                    .widget_handlers
+                    .insert((id, sub.clone()), proc_name);
                 Ok(TclValue::Str(String::new()))
             }
             _ => Err(TclError::new(format!("tree: unknown subcommand {sub}"))),
@@ -88,7 +94,9 @@ pub fn register_input(interp: &mut Interpreter, shared: &SendShared) {
             "on-change" | "on-submit" => {
                 let id = require_arg(args, 1, &format!("input {sub}"))?;
                 let proc_name = require_arg(args, 2, &format!("input {sub}"))?;
-                st.events.widget_handlers.insert((id, sub.clone()), proc_name);
+                st.events
+                    .widget_handlers
+                    .insert((id, sub.clone()), proc_name);
                 Ok(TclValue::Str(String::new()))
             }
             _ => Err(TclError::new(format!("input: unknown subcommand {sub}"))),
@@ -104,19 +112,27 @@ pub fn register_statusbar(interp: &mut Interpreter, shared: &SendShared) {
         match sub.as_str() {
             "create" => {
                 let id = st.alloc_id();
-                let mut ta = TextArea::new();
-                ta.show_line_numbers(false);
-                st.desktop.insert_widget(id.clone(), Box::new(ta));
+                let sb = ScriptStatusBar::new();
+                st.desktop.insert_widget(id.clone(), Box::new(sb));
                 Ok(TclValue::Str(id))
             }
-            "left" | "right" => {
-                let id = require_arg(args, 1, &format!("statusbar {sub}"))?;
-                let text = require_arg(args, 2, &format!("statusbar {sub}"))?;
-                let ta = get_widget::<TextArea>(&mut st.desktop, &id, &format!("statusbar {sub}"))?;
-                ta.set_content(&text);
+            "left" => {
+                let id = require_arg(args, 1, "statusbar left")?;
+                let text = require_arg(args, 2, "statusbar left")?;
+                let sb = get_widget::<ScriptStatusBar>(&mut st.desktop, &id, "statusbar left")?;
+                sb.set_left(&text);
                 Ok(TclValue::Str(String::new()))
             }
-            _ => Err(TclError::new(format!("statusbar: unknown subcommand {sub}"))),
+            "right" => {
+                let id = require_arg(args, 1, "statusbar right")?;
+                let text = require_arg(args, 2, "statusbar right")?;
+                let sb = get_widget::<ScriptStatusBar>(&mut st.desktop, &id, "statusbar right")?;
+                sb.set_right(&text);
+                Ok(TclValue::Str(String::new()))
+            }
+            _ => Err(TclError::new(format!(
+                "statusbar: unknown subcommand {sub}"
+            ))),
         }
     });
 }
