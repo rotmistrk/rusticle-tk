@@ -136,10 +136,10 @@ if {$answer} { puts "yes" } else { puts "no" }
 | `config-editor.tcl` | Section tree + key/value table |
 | `dashboard.tcl` | Live-updating progress bars |
 
-## Known Limitations
+## Notes
 
-- `dialog` commands return defaults in non-interactive mode (no modal yet)
-- `menu show` is a stub (no overlay positioning)
-- `text` is read-only (TextArea widget)
-- `fuzzy-select` returns first item in non-interactive mode
-- Binding redesign planned — see `doc/design-binding-architecture.md`
+- `text` widget is read-only (view-only TextArea); use `editor` for editable content
+- `dialog`/`fuzzy-select`/`menu show` require a running event loop (`app run`);
+  outside the event loop they return defaults (non-interactive mode)
+- `fuzzy-select` currently returns the first matching item (navigation selection
+  not propagated from txv-widgets internals)
