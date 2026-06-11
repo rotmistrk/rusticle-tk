@@ -221,11 +221,24 @@ pub fn register_fuzzy_select(interp: &mut Interpreter, shared: &SendShared) {
 }
 
 fn fuzzy_select_modal(shared: &SendShared, items: Vec<String>) -> Result<TclValue, TclError> {
-    use txv_core::commands::CM_OK;
-    use txv_core::run::exec_view;
-    use txv_widgets::FuzzySelect;
+    use txv_core::prelude::*;
+    use txv_widgets::dropdown_menu::CM_DROPDOWN_CANCELLED;
+    use txv_widgets::dropdown_menu::CM_DROPDOWN_DONE;
+    use txv_widgets::dropdown_source::DropdownSource;
+    use txv_widgets::DropdownMenu;
 
-    let mut fs = FuzzySelect::new(items.clone());
+    struct StringSource(Vec<String>);
+    impl DropdownSource for StringSource {
+        fn len(&self) -> usize {
+            self.0.len()
+        }
+        fn label(&self, idx: usize) -> &str {
+            self.0.get(idx).map(|s| s.as_str()).unwrap_or("")
+        }
+    }
+
+    let source = StringSource(items.clone());
+    let mut menu = DropdownMenu::new(source);
 
     let mut st = shared.lock()?;
     let backend_ptr = st
@@ -238,15 +251,54 @@ fn fuzzy_select_modal(shared: &SendShared, items: Vec<String>) -> Result<TclValu
     let root = unsafe { &mut *desktop };
 
     let bounds = root.bounds();
-    fs.set_bounds(txv_core::geometry::Rect::new(0, 0, bounds.w(), bounds.h()));
+    menu.set_bounds(Rect::new(0, 0, bounds.w(), bounds.h()));
 
-    let result = exec_view(root as &mut dyn txv_core::prelude::View, &mut fs, backend);
-    if result == CM_OK {
-        // Without access to FuzzySelect internals, return first item as default selection.
-        // For filtered results with typing, this is the first match.
-        return Ok(TclValue::Str(items.first().cloned().unwrap_or_default()));
+    // Run modal loop watching for dropdown commands
+    let sink = EventSink::new();
+    menu.set_sink(sink.clone());
+    let mut selected_idx: Option<usize> = None;
+
+    loop {
+        root.draw();
+        menu.draw();
+        // Composite and flush
+        let rb = root.bounds();
+        let mut combined = txv_core::buffer::Buffer::new(rb.w(), rb.h());
+        combined.blit(root.buffer(), 0, 0);
+        combined.blit(menu.buffer(), 0, 0);
+        backend.flush(&combined);
+        backend.set_cursor(None);
+
+        let event = backend.poll_event(std::time::Duration::from_millis(50));
+        if let Some(Event::Key(k)) = &event {
+            menu.handle(&Event::Key(*k));
+        } else if let Some(Event::Resize(nw, nh)) = &event {
+            root.handle(&Event::Resize(*nw, *nh));
+            menu.set_bounds(Rect::new(0, 0, *nw, *nh));
+        }
+
+        for ev in sink.drain() {
+            if let Event::Command { id, ref data, .. } = ev {
+                if id == CM_DROPDOWN_DONE {
+                    selected_idx = data
+                        .as_ref()
+                        .and_then(|d| d.downcast_ref::<usize>().copied());
+                    break;
+                }
+                if id == CM_DROPDOWN_CANCELLED {
+                    return Ok(TclValue::Str(String::new()));
+                }
+            }
+        }
+        if selected_idx.is_some() {
+            break;
+        }
     }
-    Ok(TclValue::Str(String::new()))
+
+    match selected_idx {
+        Some(idx) => Ok(TclValue::Str(items.get(idx).cloned().unwrap_or_default())),
+        None => Ok(TclValue::Str(String::new())),
+    }
 }
 
 pub fn register_bind(interp: &mut Interpreter, shared: &SendShared) {
@@ -356,11 +408,24 @@ fn get_menu_items(st: &mut super::SharedState, id: &str) -> Result<Vec<String>, 
 }
 
 fn menu_show_modal(shared: &SendShared, items: Vec<String>) -> Result<TclValue, TclError> {
-    use txv_core::commands::CM_OK;
-    use txv_core::run::exec_view;
-    use txv_widgets::FuzzySelect;
+    use txv_core::prelude::*;
+    use txv_widgets::dropdown_menu::CM_DROPDOWN_CANCELLED;
+    use txv_widgets::dropdown_menu::CM_DROPDOWN_DONE;
+    use txv_widgets::dropdown_source::DropdownSource;
+    use txv_widgets::DropdownMenu;
 
-    let mut fs = FuzzySelect::new(items.clone());
+    struct StringSource(Vec<String>);
+    impl DropdownSource for StringSource {
+        fn len(&self) -> usize {
+            self.0.len()
+        }
+        fn label(&self, idx: usize) -> &str {
+            self.0.get(idx).map(|s| s.as_str()).unwrap_or("")
+        }
+    }
+
+    let source = StringSource(items.clone());
+    let mut menu = DropdownMenu::new(source);
 
     let mut st = shared.lock()?;
     let backend_ptr = st
@@ -375,14 +440,52 @@ fn menu_show_modal(shared: &SendShared, items: Vec<String>) -> Result<TclValue, 
     let bounds = root.bounds();
     let h = (items.len() as u16 + 2).min(bounds.h());
     let w = bounds.w().min(40);
-    fs.set_bounds(txv_core::geometry::Rect::new(0, 0, w, h));
+    menu.set_bounds(Rect::new(0, 0, w, h));
 
-    let result = exec_view(root as &mut dyn txv_core::prelude::View, &mut fs, backend);
-    if result == CM_OK {
-        // Return first item (default — no navigation)
-        return Ok(TclValue::Str(items.first().cloned().unwrap_or_default()));
+    let sink = EventSink::new();
+    menu.set_sink(sink.clone());
+    let mut selected_idx: Option<usize> = None;
+
+    loop {
+        root.draw();
+        menu.draw();
+        let rb = root.bounds();
+        let mut combined = txv_core::buffer::Buffer::new(rb.w(), rb.h());
+        combined.blit(root.buffer(), 0, 0);
+        combined.blit(menu.buffer(), 0, 0);
+        backend.flush(&combined);
+        backend.set_cursor(None);
+
+        let event = backend.poll_event(std::time::Duration::from_millis(50));
+        if let Some(Event::Key(k)) = &event {
+            menu.handle(&Event::Key(*k));
+        } else if let Some(Event::Resize(nw, nh)) = &event {
+            root.handle(&Event::Resize(*nw, *nh));
+            menu.set_bounds(Rect::new(0, 0, (*nw).min(40), (*nh).min(h)));
+        }
+
+        for ev in sink.drain() {
+            if let Event::Command { id, ref data, .. } = ev {
+                if id == CM_DROPDOWN_DONE {
+                    selected_idx = data
+                        .as_ref()
+                        .and_then(|d| d.downcast_ref::<usize>().copied());
+                    break;
+                }
+                if id == CM_DROPDOWN_CANCELLED {
+                    return Ok(TclValue::Str(String::new()));
+                }
+            }
+        }
+        if selected_idx.is_some() {
+            break;
+        }
     }
-    Ok(TclValue::Str(String::new()))
+
+    match selected_idx {
+        Some(idx) => Ok(TclValue::Str(items.get(idx).cloned().unwrap_or_default())),
+        None => Ok(TclValue::Str(String::new())),
+    }
 }
 
 /// Get a mutable reference to a widget by name, downcasting via `as_any_mut`.

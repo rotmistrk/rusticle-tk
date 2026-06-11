@@ -141,5 +141,3 @@ if {$answer} { puts "yes" } else { puts "no" }
 - `text` widget is read-only (view-only TextArea); use `editor` for editable content
 - `dialog`/`fuzzy-select`/`menu show` require a running event loop (`app run`);
   outside the event loop they return defaults (non-interactive mode)
-- `fuzzy-select` currently returns the first matching item (navigation selection
-  not propagated from txv-widgets internals)

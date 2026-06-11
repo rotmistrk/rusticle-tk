@@ -421,7 +421,6 @@ fn fuzzy_select_returns_first_on_enter() {
         app run
         "#,
     );
-    h.run_cycles(2);
     // F1 opens fuzzy-select, Enter selects first item
     h.inject_key(KeyCode::F(1), KeyMod::NONE);
     h.inject_key(KeyCode::Enter, KeyMod::NONE);
@@ -431,6 +430,32 @@ fn fuzzy_select_returns_first_on_enter() {
     assert_eq!(
         val, "apple",
         "fuzzy-select should return first item on Enter"
+    );
+}
+
+#[test]
+fn fuzzy_select_returns_navigated_item() {
+    let mut h = TestHarness::from_script(
+        r#"
+        set win [window create "test"]
+        set txt [text create]
+        window add $win $txt -side fill
+        context state { set picked "" }
+        bind F1 { set state::picked [fuzzy-select {apple banana cherry}] }
+        bind Ctrl-Q { app quit }
+        app run
+        "#,
+    );
+    // F1 opens, Down moves to banana, Enter selects
+    h.inject_key(KeyCode::F(1), KeyMod::NONE);
+    h.inject_key(KeyCode::Down, KeyMod::NONE);
+    h.inject_key(KeyCode::Enter, KeyMod::NONE);
+    h.run_cycles(5);
+
+    let val = h.eval("set state::picked");
+    assert_eq!(
+        val, "banana",
+        "fuzzy-select should return 'banana' after Down+Enter"
     );
 }
 
