@@ -38,13 +38,17 @@ src/
   keyspec.rs           — parse/format key specifications
   layout_mgr.rs        — Tk-style pack layout computation
   layout_side.rs       — Side enum (left/right/top/bottom/fill)
+  script_status.rs     — ScriptStatusBar (two-column left/right)
+  timer_mgr.rs         — TimerManager (one-shot + repeat timers)
   widget_mgr.rs        — StringListData helper for ListView
+  widget_poll.rs       — WidgetPoller (event callbacks for widgets)
   tk_bridge/
     mod.rs             — SharedState, register_all, helpers
     window_app.rs      — window + app commands
     text_list.rs       — text + list widget commands
     tree_input.rs      — tree + input + statusbar commands
     tabbar_table.rs    — tabbar + table + progress commands
+    editor_widget.rs   — editor command (wraps txv-edit EditorView)
     commands.rs        — dialog, menu, bind, after, focus, notify, files
     tests.rs           — unit tests
 ```
@@ -55,6 +59,7 @@ src/
 |---------|-------------|
 | `window` | `create`, `add`, `title` |
 | `text` | `create`, `set`, `get`, `clear`, `append`, `line-numbers` |
+| `editor` | `create`, `set`, `get`, `cursor`, `modified` |
 | `list` | `create`, `set-items`, `selected`, `index`, `on-select`, `on-activate` |
 | `tree` | `create`, `selected`, `refresh`, `on-select`, `on-activate` |
 | `input` | `create`, `get`, `set`, `clear`, `focus`, `on-change`, `on-submit` |
