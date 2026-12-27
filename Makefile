@@ -1,3 +1,6 @@
+# Build output goes outside the checkout: ./target links to it (hooks/build-dir.sh).
+BUILD_DIR := $(shell hooks/build-dir.sh)
+
 PREFIX ?= /usr/local
 LOCAL_PREFIX ?= $(HOME)/.local
 BINARY := target/release/rusticle-tk

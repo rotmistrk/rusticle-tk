@@ -3,6 +3,9 @@ set -e
 
 echo "🔍 Running pre-commit checks..."
 
+# Build output goes outside the checkout (build-dir.sh).
+"$(dirname "$(readlink -f "$0")")/build-dir.sh" > /dev/null
+
 echo "  fmt..."
 if ! cargo fmt -- --check 2>/dev/null; then
     echo "❌ Run 'cargo fmt'"
